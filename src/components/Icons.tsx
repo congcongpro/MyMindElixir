@@ -281,3 +281,32 @@ export const IconGitHub = make(
   />,
   "IconGitHub"
 );
+
+export const IconFlask = make(
+  <>
+    <path d="M10 2.5v6.2L4.6 18a2.4 2.4 0 0 0 2.1 3.5h10.6a2.4 2.4 0 0 0 2.1-3.5L14 8.7V2.5" />
+    <path d="M8.2 2.5h7.6M7.3 14.5h9.4" />
+  </>,
+  "IconFlask"
+);
+
+export const IconZap = make(
+  <path d="M13 2.5 4.5 13.5H11l-1 8L18.5 10.5H12l1-8z" />,
+  "IconZap"
+);
+
+export const IconChevronDown = make(<path d="m6 9.5 6 6 6-6" />, "IconChevronDown");
+
+export const IconMouseRight = make(
+  <>
+    <rect x="7" y="2.8" width="10" height="18.4" rx="5" />
+    <path d="M12 2.8v6.4" />
+    <path d="M12.5 5.6h3.2a1.6 1.6 0 0 1 1.6 1.6v1.2h-4.8z" fill="currentColor" stroke="none" />
+  </>,
+  "IconMouseRight"
+);
+
+export const IconPulse = make(
+  <path d="M2.5 12h4l2.5-7 4.5 14 2.5-7h5.5" />,
+  "IconPulse"
+);

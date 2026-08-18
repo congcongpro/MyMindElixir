@@ -10,6 +10,7 @@ import { cn, countTree, downloadJson, OP_LABEL, opTopic, DIRECTION_LABEL } from 
 import ToolRail from "./components/ToolRail";
 import Inspector, { type InspectorStats } from "./components/Inspector";
 import ApiDrawer from "./components/ApiDrawer";
+import ContextMenuLab from "./components/ContextMenuLab";
 import {
   LogoMark,
   IconSun,
@@ -53,6 +54,7 @@ export default function App() {
 
   /* ---------------- refs ---------------- */
   const mapRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLElement | null>(null);
   const mindRef = useRef<MindElixir | null>(null);
   const rootIdRef = useRef<string>("");
   const selectedRef = useRef<NodeObj | null>(null);
@@ -97,7 +99,9 @@ export default function App() {
       toolBar: false,
       keypress: true,
       allowUndo: true,
-      overflowHidden: true,
+      // 注意：overflowHidden: true 会跳过鼠标交互模块(src/mouse.ts)的安装，
+      // 导致点选/右键/平移全部失效 —— 画布裁剪交给 CSS 的 overflow:hidden 即可
+      overflowHidden: false,
       newTopicName: "新分支",
       theme: LAB_LIGHT,
     });
@@ -448,17 +452,26 @@ export default function App() {
         />
 
         {/* canvas */}
-        <main className="relative min-w-0 flex-1">
+        <main ref={stageRef} className="relative min-w-0 flex-1">
           <div className="canvas-dots absolute inset-0 bg-[#e7ede6] dark:bg-[#0e1613]" />
           <div className="canvas-tint absolute inset-0" />
           <div ref={mapRef} className="absolute inset-0" />
           <div className="canvas-vignette pointer-events-none absolute inset-0" />
 
+          {/* 右键菜单实验室 */}
+          <ContextMenuLab
+            ready={ready}
+            mindRef={mindRef}
+            stageRef={stageRef}
+            onMutate={refreshStats}
+            notify={pushToast}
+          />
+
           {/* first-run hint */}
           {ready && !lastOp && (
-            <div className="anim-rise pointer-events-none absolute left-4 top-4 z-20 flex items-center gap-2 rounded-lg border border-line bg-white/85 px-3 py-2 font-mono text-[10.5px] text-fog shadow-sm backdrop-blur-sm dark:border-[#2c3b33] dark:bg-[#141f1a]/85 dark:text-[#9db3a6]">
+            <div className="anim-rise pointer-events-none absolute right-4 top-4 z-20 flex items-center gap-2 rounded-lg border border-line bg-white/85 px-3 py-2 font-mono text-[10.5px] text-fog shadow-sm backdrop-blur-sm dark:border-[#2c3b33] dark:bg-[#141f1a]/85 dark:text-[#9db3a6]">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-              单击选中节点 · Tab 新增子节点 · 空格 + 拖拽平移
+              单击选中 · Tab 增子节点 · 右键试试左下角的菜单实验室
             </div>
           )}
 
