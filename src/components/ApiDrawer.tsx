@@ -194,23 +194,28 @@ export default function ApiDrawer({ open, onClose }: { open: boolean; onClose: (
             </h3>
             <ul className="flex list-disc flex-col gap-1 pl-4 text-[11px] leading-relaxed text-[#6b5a3a] dark:text-[#b8a878]">
               <li>
-                <b>拖放校验放开根节点</b>：移植 issues 中开发者 diff（validate 去掉
+                <b>拖放校验放开根节点（两处缺一不可）</b>：① validate 去掉
                 <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">e.nodeObj.parent</code>
-                条件），子节点可拖入根节点 —— <b>原 diff 思路完全可行</b>，已按 v6.0.0-next.4 的函数名等价移植
+                条件（移植 issues 开发者 diff）；② 根节点的父容器是整棵树，
+                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">contains()</code>
+                恒为真会二次拦截，需对 <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">.me-root</code>
+                目标置 false —— <b>原 diff 思路可行，但只改①仍拖不进，必须两处同改</b>
               </li>
               <li>
-                <b>移入根节点保留方向</b>：同 diff 第二处（moveNodes 的目标为根时保留原
+                <b>移入根节点保留方向</b>：moveNodes 的目标为根时保留原
                 <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">direction</code>
-                ，缺省 0），防止分支乱跳侧
+                （缺省 0），防止分支乱跳侧
               </li>
               <li>
                 <b>拖拽排序命中区扩大</b>：插入位置检测从仅认节点文字扩大到整个节点（含 padding），上下拖动排序不再需要精确对准
               </li>
               <li>
-                <b>框选跟随 mouseSelectionButton</b>：修复该选项为 2 时空白处左键拖拽失效的问题，实现左键拖动 + 右键框选
+                <b>框选跟随 mouseSelectionButton</b>：pointerdown 的 BoxSelect 分支改为按
+                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">mouseSelectionButton</code>
+                判定，配合该选项=2 实现「左键拖空白平移 / 左键拖节点排序 / 右键拖拽框选 / 右键单击菜单」
               </li>
               <li>
-                <b>平移边界改为边缘钳制</b>：v6-next 原设计是「中心钳制」（导图永远挡住半个画布），现改为官网 demo 的「恰好移出屏幕边缘」
+                <b>平移边界保持官方默认</b>：v6-next 的「中心钳制」（导图至少挡住半个画布、不会完全移出）为刻意设计，已恢复
               </li>
             </ul>
             <p className="mt-2 text-[10px] leading-relaxed text-[#8a7a55] dark:text-[#8f8158]">
