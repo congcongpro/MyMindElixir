@@ -98,6 +98,7 @@ export interface ContextMenuLabProps {
 let logSeq = 0;
 
 export default function ContextMenuLab({ ready, mindRef, stageRef, onMutate, notify }: ContextMenuLabProps) {
+  const patchActive = (window as { __ME_LAB_PATCH__?: string }).__ME_LAB_PATCH__;
   const [mode, setMode] = useState<Mode>("native");
   const [collapsed, setCollapsed] = useState(false);
   const [events, setEvents] = useState<LogEntry[]>([]);
@@ -357,6 +358,26 @@ export default function ContextMenuLab({ ready, mindRef, stageRef, onMutate, not
             className={cn("text-[#647a6e] transition-transform duration-200", collapsed && "rotate-180")}
           />
         </button>
+
+        {/* 补丁装载状态：读取库模块注入的全局标记 */}
+        <div
+          className={cn(
+            "mx-3.5 mb-2 flex items-center gap-2 rounded-md px-2.5 py-1.5 font-mono text-[10px] font-bold",
+            patchActive
+              ? "bg-[#12302a] text-[#74d3b6] ring-1 ring-[#0E7C66]/40"
+              : "bg-[#3a221c] text-[#e07b5f] ring-1 ring-[#B4452F]/40"
+          )}
+        >
+          <span
+            className={cn(
+              "inline-block h-1.5 w-1.5 shrink-0 rounded-full",
+              patchActive ? "bg-[#4fbfa4]" : "anim-breathe bg-[#e07b5f]"
+            )}
+          />
+          {patchActive
+            ? `库补丁已装载 ${patchActive} · 拖入根节点/右键框选已启用`
+            : "库补丁未装载（浏览器缓存了旧版）— 请强制刷新 Ctrl+Shift+R"}
+        </div>
 
         {!collapsed && (
           <>
