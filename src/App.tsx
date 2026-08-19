@@ -390,6 +390,23 @@ export default function App() {
           <span className="ml-1 hidden rounded-md border border-white/10 bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9.5px] text-[#7d9184] xl:inline">
             v{ME_VERSION}
           </span>
+          <span
+            title={
+              "已应用的 mind-elixir 补丁（见 API 速查 → 补丁说明）：\n" +
+              "① 子节点可拖入根节点（validate 双重修复）\n" +
+              "② 拖拽排序命中区扩大到整个节点\n" +
+              "③ 左键拖动 / 左键平移 / 右键框选（mouseSelectionButton=2）\n" +
+              "④ 平移边界保持官方默认\n\n" +
+              "看不到此徽章 = 浏览器缓存了旧构建，请 Ctrl+Shift+R 强制刷新"
+            }
+            className="ml-1 flex items-center gap-1.5 rounded-md border border-[#e0a458]/40 bg-[#C0731D]/20 px-2 py-0.5 font-mono text-[9.5px] font-bold tracking-[0.1em] text-[#e0a458]"
+          >
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#e0a458] opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#e0a458]" />
+            </span>
+            PATCH v3
+          </span>
         </div>
 
         {/* map title */}
