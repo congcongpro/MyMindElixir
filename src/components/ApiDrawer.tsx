@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { IconClose, IconCopy, IconCheck, IconExternal, IconGitHub, IconCode } from "./Icons";
+import { IconClose, IconCopy, IconCheck, IconExternal, IconGitHub, IconCode, IconZap } from "./Icons";
 
 interface Snippet {
   id: string;
@@ -186,6 +186,38 @@ export default function ApiDrawer({ open, onClose }: { open: boolean; onClose: (
 
         {/* body */}
         <div className="flex-1 overflow-y-auto px-5 py-5 slim-scroll">
+          {/* patch notes */}
+          <section className="anim-rise mb-5 rounded-xl border border-[#e3c99a] bg-[#f9efdd] p-3.5 dark:border-[#4a3a1c] dark:bg-[#241d0f]">
+            <h3 className="mb-2 flex items-center gap-1.5 text-[12.5px] font-bold text-[#8a5312] dark:text-[#e0a458]">
+              <IconZap size={12} />
+              补丁说明 · 本实验台对 mind-elixir dist 打了 5 个补丁
+            </h3>
+            <ul className="flex list-disc flex-col gap-1 pl-4 text-[11px] leading-relaxed text-[#6b5a3a] dark:text-[#b8a878]">
+              <li>
+                <b>拖放校验放开根节点</b>：移植 issues 中开发者 diff（validate 去掉
+                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">e.nodeObj.parent</code>
+                条件），子节点可拖入根节点 —— <b>原 diff 思路完全可行</b>，已按 v6.0.0-next.4 的函数名等价移植
+              </li>
+              <li>
+                <b>移入根节点保留方向</b>：同 diff 第二处（moveNodes 的目标为根时保留原
+                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">direction</code>
+                ，缺省 0），防止分支乱跳侧
+              </li>
+              <li>
+                <b>拖拽排序命中区扩大</b>：插入位置检测从仅认节点文字扩大到整个节点（含 padding），上下拖动排序不再需要精确对准
+              </li>
+              <li>
+                <b>框选跟随 mouseSelectionButton</b>：修复该选项为 2 时空白处左键拖拽失效的问题，实现左键拖动 + 右键框选
+              </li>
+              <li>
+                <b>平移边界改为边缘钳制</b>：v6-next 原设计是「中心钳制」（导图永远挡住半个画布），现改为官网 demo 的「恰好移出屏幕边缘」
+              </li>
+            </ul>
+            <p className="mt-2 text-[10px] leading-relaxed text-[#8a7a55] dark:text-[#8f8158]">
+              生产项目建议用 patch-package 固化这些修改：npx patch-package mind-elixir
+            </p>
+          </section>
+
           <p className="mb-5 text-[12px] leading-relaxed text-fog dark:text-[#9db3a6]">
             本实验台正是基于下方 API 构建：左侧工具栏对应节点操作方法，底部状态栏订阅{" "}
             <code className="rounded bg-line/50 px-1 font-mono text-[11px] text-moss-deep dark:bg-[#22312a] dark:text-[#74d3b6]">

@@ -1,5 +1,9 @@
 import type { MindElixirData } from "mind-elixir";
 
+/** 节点图片示例：内联 SVG（data URI，离线可用） */
+const demoSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="112" viewBox="0 0 200 112"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E7C66"/><stop offset="1" stop-color="#182420"/></linearGradient></defs><rect width="200" height="112" rx="12" fill="url(#g)"/><circle cx="46" cy="56" r="16" fill="#E9EFE6"/><rect x="80" y="28" width="88" height="14" rx="7" fill="#4FBFA4"/><rect x="80" y="50" width="64" height="14" rx="7" fill="#E0A458"/><rect x="80" y="72" width="96" height="14" rx="7" fill="#7FA3CC"/><path d="M62 56h16M62 56c11 0 9-21 20-21M62 56c11 0 9 21 20 21" stroke="#E9EFE6" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+const demoImage = "data:image/svg+xml," + encodeURIComponent(demoSvg);
+
 /**
  * 示例导图：用 mind-elixir 自己的文档作为演示数据 ——
  * 这张图本身就是在介绍这个库。
@@ -31,10 +35,30 @@ export function sampleMap(): MindElixirData {
           expanded: true,
           children: [
             { id: "data-1", topic: "nodeData：{ id, topic, children }" },
-            { id: "data-2", topic: "节点可带 tags / icons / hyperLink / image" },
-            { id: "data-3", topic: "branchColor 指定分支色" },
-            { id: "data-4", topic: "meta 存放整图元数据" },
-            { id: "data-5", topic: "arrows / summaries 关联线与概要" },
+            {
+              id: "data-2",
+              topic: "标签示例：节点上的小徽章",
+              tags: ["New", "新"],
+            },
+            {
+              id: "data-3",
+              topic: "超链接示例：点击右侧图标跳转",
+              hyperLink: "https://github.com/SSShooter/mind-elixir-core",
+              tags: ["演示"],
+            },
+            {
+              id: "data-4",
+              topic: "图片示例：image 字段",
+              image: { url: demoImage, width: 180, height: 101, fit: "contain" },
+            },
+            { id: "data-5", topic: "branchColor 指定分支色" },
+            { id: "data-6", topic: "meta 存放整图元数据" },
+            { id: "data-7", topic: "arrows / summaries 关联线与概要" },
+            {
+              id: "data-8",
+              topic: "在右侧「节点属性」面板可增删这些字段",
+              tags: ["提示"],
+            },
           ],
         },
         {

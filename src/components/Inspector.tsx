@@ -1,7 +1,20 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { NodeObj } from "mind-elixir";
 import { cn } from "../lib/utils";
-import { IconEdit, IconChild, IconSibling, IconTrash, IconFocus, IconExpand, IconCollapse, IconTarget } from "./Icons";
+import {
+  IconEdit,
+  IconChild,
+  IconSibling,
+  IconTrash,
+  IconFocus,
+  IconExpand,
+  IconCollapse,
+  IconTarget,
+  IconClose,
+  IconTag,
+  IconImage,
+  IconLink,
+} from "./Icons";
 
 export interface InspectorStats {
   count: number;
@@ -23,19 +36,27 @@ export interface InspectorProps {
   onToggleExpand: () => void;
   onFocus: () => void;
   onDelete: () => void;
+  onReshape: (patch: Partial<NodeObj>) => void;
+  notify: (msg: string) => void;
 }
 
 const SHORTCUTS: Array<[string[], string]> = [
+  [["左键拖节点"], "移动 / 调换顺序"],
+  [["左键拖空白"], "平移画布"],
+  [["右键拖拽"], "框选多个节点"],
+  [["右键单击"], "上下文菜单"],
+  [["双击"], "就地编辑文字"],
   [["Tab"], "新增子节点"],
   [["Enter"], "新增同级节点"],
-  [["双击"], "就地编辑文字"],
   [["Delete"], "删除所选节点"],
   [["Ctrl", "Z"], "撤销"],
-  [["Ctrl", "Y"], "重做"],
-  [["Space", "拖拽"], "平移画布"],
   [["Ctrl", "滚轮"], "缩放画布"],
-  [["右键"], "节点上下文菜单"],
 ];
+
+const INPUT_CLS =
+  "rounded-md border border-line bg-paper/70 px-2 py-1 text-[11px] text-ink outline-none transition focus:border-moss focus:ring-1 focus:ring-moss/25 dark:border-[#2c3b33] dark:bg-[#101a15] dark:text-[#e6efe8] dark:focus:border-[#4fbfa4]";
+const MINI_BTN =
+  "shrink-0 rounded-md border border-line bg-white px-2 py-1 text-[10.5px] font-bold text-ink-3 transition hover:border-moss/50 hover:text-moss-deep active:scale-95 dark:border-[#2c3b33] dark:bg-[#131f19] dark:text-[#b9cbbf] dark:hover:text-[#74d3b6]";
 
 function SectionTitle({ zh, en }: { zh: string; en: string }) {
   return (
@@ -158,6 +179,19 @@ export default function Inspector(p: InspectorProps) {
         )}
       </section>
 
+      {/* ------- node attributes ------- */}
+      {p.selected && (
+        <section className="flex flex-col gap-3">
+          <SectionTitle zh="节点属性" en="Attributes" />
+          <AttrEditor
+            key={p.selected.id + ":" + p.topicVersion}
+            node={p.selected}
+            onReshape={p.onReshape}
+            notify={p.notify}
+          />
+        </section>
+      )}
+
       {/* ------- stats ------- */}
       <section className="flex flex-col gap-3">
         <SectionTitle zh="图谱统计" en="Stats" />
@@ -229,6 +263,198 @@ function ActionBtn({
       <Icon size={13.5} />
       <span className="truncate">{label}</span>
     </button>
+  );
+}
+
+/* ---------------- 节点属性编辑器（tags / hyperLink / image） ---------------- */
+
+function AttrEditor({
+  node,
+  onReshape,
+  notify,
+}: {
+  node: NodeObj;
+  onReshape: (patch: Partial<NodeObj>) => void;
+  notify: (msg: string) => void;
+}) {
+  const [tagInput, setTagInput] = useState("");
+  const [linkInput, setLinkInput] = useState(node.hyperLink ?? "");
+  const [imgUrl, setImgUrl] = useState(node.image?.url ?? "");
+  const [imgW, setImgW] = useState<number>(node.image?.width ?? 180);
+  const [imgH, setImgH] = useState<number>(node.image?.height ?? 100);
+
+  const tags = (node.tags ?? []).map((t) => (typeof t === "string" ? t : t.text));
+
+  const addTag = () => {
+    const v = tagInput.trim();
+    if (!v) return;
+    if (tags.includes(v)) {
+      notify("标签已存在");
+      return;
+    }
+    onReshape({ tags: [...tags, v] });
+    setTagInput("");
+    notify(`已添加标签「${v}」`);
+  };
+
+  const applyLink = () => {
+    const v = linkInput.trim();
+    onReshape({ hyperLink: v || undefined });
+    notify(v ? "超链接已更新" : "超链接已移除");
+  };
+
+  const applyImage = () => {
+    if (!imgUrl.trim()) {
+      notify("请先填写图片地址");
+      return;
+    }
+    onReshape({
+      image: { url: imgUrl.trim(), width: imgW || 180, height: imgH || 100, fit: "contain" },
+    });
+    notify("图片已更新");
+  };
+
+  return (
+    <div className="anim-rise flex flex-col gap-3.5 rounded-xl border border-line bg-white p-3.5 dark:border-[#263630] dark:bg-[#182620]">
+      {/* tags */}
+      <AttrRow icon={IconTag} label="标签" hint="节点下方的小徽章">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {tags.length === 0 && <span className="text-[10.5px] text-fog-2">暂无标签</span>}
+          {tags.map((t) => (
+            <span
+              key={t}
+              className="flex items-center gap-1 rounded-md bg-moss-soft px-1.5 py-0.5 font-mono text-[10.5px] font-medium text-moss-deep dark:bg-[#12302a] dark:text-[#74d3b6]"
+            >
+              {t}
+              <button
+                type="button"
+                aria-label={`移除标签 ${t}`}
+                onClick={() => {
+                  onReshape({ tags: tags.filter((x) => x !== t) });
+                  notify(`已移除标签「${t}」`);
+                }}
+                className="grid h-3.5 w-3.5 place-items-center rounded-sm transition hover:bg-coral/25 hover:text-coral dark:hover:text-[#e07b5f]"
+              >
+                <IconClose size={8} />
+              </button>
+            </span>
+          ))}
+          <input
+            value={tagInput}
+            onChange={(e) => setTagInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && addTag()}
+            placeholder="回车添加"
+            className={cn(INPUT_CLS, "w-[84px]")}
+          />
+        </div>
+      </AttrRow>
+
+      {/* hyperLink */}
+      <AttrRow icon={IconLink} label="超链接" hint="节点文字右侧的跳转图标">
+        <div className="flex gap-1.5">
+          <input
+            value={linkInput}
+            onChange={(e) => setLinkInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && applyLink()}
+            placeholder="https://…"
+            spellCheck={false}
+            className={cn(INPUT_CLS, "min-w-0 flex-1")}
+          />
+          <button type="button" onClick={applyLink} className={MINI_BTN}>
+            应用
+          </button>
+          {node.hyperLink && (
+            <a
+              href={node.hyperLink}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(MINI_BTN, "grid place-items-center")}
+              title={node.hyperLink}
+            >
+              打开
+            </a>
+          )}
+        </div>
+      </AttrRow>
+
+      {/* image */}
+      <AttrRow icon={IconImage} label="图片" hint="显示在节点文字上方">
+        <input
+          value={imgUrl}
+          onChange={(e) => setImgUrl(e.target.value)}
+          placeholder="图片地址或 data URI"
+          spellCheck={false}
+          className={cn(INPUT_CLS, "w-full")}
+        />
+        <div className="mt-1.5 flex items-center gap-1.5">
+          <input
+            type="number"
+            min={40}
+            max={640}
+            value={imgW}
+            onChange={(e) => setImgW(Number(e.target.value))}
+            className={cn(INPUT_CLS, "w-[62px]")}
+            aria-label="宽度"
+          />
+          <span className="text-[10px] text-fog-2">×</span>
+          <input
+            type="number"
+            min={40}
+            max={640}
+            value={imgH}
+            onChange={(e) => setImgH(Number(e.target.value))}
+            className={cn(INPUT_CLS, "w-[62px]")}
+            aria-label="高度"
+          />
+          <button type="button" onClick={applyImage} className={MINI_BTN}>
+            应用
+          </button>
+          {node.image && (
+            <button
+              type="button"
+              onClick={() => {
+                onReshape({ image: undefined });
+                setImgUrl("");
+                notify("图片已移除");
+              }}
+              className={cn(MINI_BTN, "hover:border-coral/50 hover:text-coral dark:hover:text-[#e07b5f]")}
+            >
+              移除
+            </button>
+          )}
+        </div>
+        {node.image?.url && (
+          <img
+            src={node.image.url}
+            alt="节点图片预览"
+            className="mt-2 max-h-16 rounded-md border border-line object-contain dark:border-[#2c3b33]"
+          />
+        )}
+      </AttrRow>
+    </div>
+  );
+}
+
+function AttrRow({
+  icon: Icon,
+  label,
+  hint,
+  children,
+}: {
+  icon: typeof IconTag;
+  label: string;
+  hint: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <div className="mb-1.5 flex items-baseline gap-1.5">
+        <Icon size={12} className="text-moss dark:text-[#4fbfa4]" />
+        <span className="text-[11px] font-bold text-ink dark:text-[#dbe7de]">{label}</span>
+        <span className="text-[9.5px] text-fog-2">{hint}</span>
+      </div>
+      {children}
+    </div>
   );
 }
 

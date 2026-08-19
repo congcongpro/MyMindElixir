@@ -99,6 +99,7 @@ export default function App() {
       toolBar: false,
       keypress: true,
       allowUndo: true,
+      mouseSelectionButton: 2,
       // 注意：overflowHidden: true 会跳过鼠标交互模块(src/mouse.ts)的安装，
       // 导致点选/右键/平移全部失效 —— 画布裁剪交给 CSS 的 overflow:hidden 即可
       overflowHidden: false,
@@ -236,6 +237,19 @@ export default function App() {
       if (tpc) m.focusNode(tpc);
     }
   };
+  /* 节点属性编辑：tags / hyperLink / image 等字段经 reshapeNode 合并写入 */
+  const doReshape = (patch: Partial<NodeObj>) => {
+    const m = mind();
+    const sel = selectedRef.current;
+    if (!m || !sel) return;
+    const tpc = m.findEle(sel.id);
+    if (!tpc) return;
+    void m.reshapeNode(tpc, patch).then(() => {
+      refreshStats();
+      setTopicVersion((v) => v + 1);
+    });
+  };
+
   const doDirection = (d: number) => {
     const m = mind();
     if (!m || !ready) return;
@@ -471,7 +485,7 @@ export default function App() {
           {ready && !lastOp && (
             <div className="anim-rise pointer-events-none absolute right-4 top-4 z-20 flex items-center gap-2 rounded-lg border border-line bg-white/85 px-3 py-2 font-mono text-[10.5px] text-fog shadow-sm backdrop-blur-sm dark:border-[#2c3b33] dark:bg-[#141f1a]/85 dark:text-[#9db3a6]">
               <span className="inline-block h-1.5 w-1.5 rounded-full bg-moss" />
-              单击选中 · Tab 增子节点 · 右键试试左下角的菜单实验室
+              左键拖节点排序 · 右键拖拽框选 · 右键菜单见左下实验室
             </div>
           )}
 
@@ -509,6 +523,8 @@ export default function App() {
           onToggleExpand={doToggleExpand}
           onFocus={doFocus}
           onDelete={doDelete}
+          onReshape={doReshape}
+          notify={pushToast}
         />
       </div>
 

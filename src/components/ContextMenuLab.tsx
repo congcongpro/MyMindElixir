@@ -11,6 +11,9 @@ import {
   IconSibling,
   IconEdit,
   IconTrash,
+  IconLink,
+  IconLinkBoth,
+  IconSummary,
 } from "./Icons";
 
 /**
@@ -221,6 +224,32 @@ export default function ContextMenuLab({ ready, mindRef, stageRef, onMutate, not
     [menu, mindRef, notify, onMutate]
   );
 
+  /** 复刻官方 demo 的连线交互：随后点击任意目标节点完成 createArrow */
+  const startLink = useCallback(
+    (bidirectional: boolean) => {
+      const m = mindRef.current;
+      const from = menu?.tpc;
+      setMenu(null);
+      if (!m || !from) return;
+      notify(bidirectional ? "请点击目标节点，创建双向关联线" : "请点击目标节点，完成连线");
+      const onPick = (ev: Event) => {
+        const e = ev as MouseEvent;
+        e.preventDefault();
+        const el = e.target as HTMLElement | null;
+        const tpc = el?.closest?.(".me-tpc") as HTMLElement | null;
+        if (tpc && tpc !== from) {
+          m.createArrow(from as never, tpc as never, bidirectional ? { bidirectional: true } : undefined);
+          notify(bidirectional ? "双向关联线已创建" : "关联线已创建");
+          onMutate();
+        } else {
+          notify("已取消连线");
+        }
+      };
+      m.map.addEventListener("click", onPick, { once: true });
+    },
+    [menu, mindRef, notify, onMutate]
+  );
+
   if (!ready) return null;
 
   interface MenuItem {
@@ -253,6 +282,33 @@ export default function ContextMenuLab({ ready, mindRef, stageRef, onMutate, not
           kbd: "双击",
           disabled: false,
           run: () => act((m, t) => m.beginEdit(t), "进入就地编辑"),
+        },
+        {
+          icon: IconLink,
+          label: "添加关联线",
+          kbd: "点目标",
+          disabled: false,
+          run: () => startLink(false),
+        },
+        {
+          icon: IconLinkBoth,
+          label: "双向关联线",
+          kbd: "点目标",
+          disabled: false,
+          run: () => startLink(true),
+        },
+        {
+          icon: IconSummary,
+          label: "添加概要",
+          kbd: "多选",
+          disabled: false,
+          run: () =>
+            act(
+              async (m) => {
+                m.createSummary();
+              },
+              "概要已创建"
+            ),
         },
         {
           icon: IconTrash,
