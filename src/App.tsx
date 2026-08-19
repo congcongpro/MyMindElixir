@@ -158,6 +158,74 @@ export default function App() {
     };
   }, [refreshStats]);
 
+  /* ---------------- 鲁棒鼠标映射（不依赖 dist 补丁） ----------------
+   * mind-elixir 的 BoxSelect 分支把"左键拖空白"硬编码进了框选路径，
+   * 导致想要的"左键平移 / 右键框选"在 node_modules 补丁缺失时会双双失效。
+   * 这里在捕获阶段直接接管：
+   *   · 左键 + 空白  → 自己调 mind.move 平移（stopPropagation，绕开会"死机"的 BoxSelect 分支）
+   *   · 右键 + 空白  → 预置 ptState=5(BoxSelect) 让内置 viselect 正常框选
+   *   · 左键 + 节点  → 不干预，交给引擎做拖拽排序
+   *   · 右键 + 节点  → 不干预，交给引擎弹上下文菜单
+   */
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage || !ready) return;
+
+    let panning = false;
+    let pid: number | null = null;
+    let lastX = 0;
+    let lastY = 0;
+
+    const isBlank = (t: EventTarget | null): boolean => {
+      const el = t as HTMLElement | null;
+      if (!el || !(el instanceof Element)) return false;
+      if (!el.closest(".map-container")) return false;
+      return !el.closest(".me-tpc");
+    };
+
+    const onDown = (e: PointerEvent) => {
+      const m = mindRef.current as (MindElixir & { ptState?: number }) | null;
+      if (!m || e.pointerType !== "mouse") return;
+      if (e.button === 0 && isBlank(e.target)) {
+        panning = true;
+        pid = e.pointerId;
+        lastX = e.clientX;
+        lastY = e.clientY;
+        (e.target as Element).setPointerCapture?.(e.pointerId);
+        e.stopPropagation();
+        e.preventDefault();
+      } else if (e.button === 2 && isBlank(e.target)) {
+        m.ptState = 5; // BoxSelect，放行给内置框选库
+      }
+    };
+    const onMove = (e: PointerEvent) => {
+      const m = mindRef.current;
+      if (!panning || e.pointerId !== pid || !m) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      m.move(dx, dy);
+    };
+    const onUp = (e: PointerEvent) => {
+      if (e.pointerId === pid) {
+        panning = false;
+        pid = null;
+      }
+    };
+
+    stage.addEventListener("pointerdown", onDown, true);
+    stage.addEventListener("pointermove", onMove, true);
+    stage.addEventListener("pointerup", onUp, true);
+    stage.addEventListener("pointercancel", onUp, true);
+    return () => {
+      stage.removeEventListener("pointerdown", onDown, true);
+      stage.removeEventListener("pointermove", onMove, true);
+      stage.removeEventListener("pointerup", onUp, true);
+      stage.removeEventListener("pointercancel", onUp, true);
+    };
+  }, [ready]);
+
   /* ---------------- actions ---------------- */
   const mind = () => mindRef.current;
   const rootTpc = () => {

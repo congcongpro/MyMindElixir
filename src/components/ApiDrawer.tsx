@@ -210,9 +210,9 @@ export default function ApiDrawer({ open, onClose }: { open: boolean; onClose: (
                 <b>拖拽排序命中区扩大</b>：插入位置检测从仅认节点文字扩大到整个节点（含 padding），上下拖动排序不再需要精确对准
               </li>
               <li>
-                <b>框选跟随 mouseSelectionButton</b>：pointerdown 的 BoxSelect 分支改为按
-                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">mouseSelectionButton</code>
-                判定，配合该选项=2 实现「左键拖空白平移 / 左键拖节点排序 / 右键拖拽框选 / 右键单击菜单」
+                <b>鼠标映射（应用层鲁棒实现）</b>：引擎把「左键拖空白」硬编码进框选分支，靠改
+                <code className="mx-0.5 rounded bg-black/10 px-1 font-mono text-[10px]">node_modules</code>
+                易被重装还原。故在 App 捕获阶段接管——左键拖空白平移 / 左键拖节点排序 / 右键拖拽框选 / 右键单击菜单，不依赖任何 dist 补丁
               </li>
               <li>
                 <b>平移边界保持官方默认</b>：v6-next 的「中心钳制」（导图至少挡住半个画布、不会完全移出）为刻意设计，已恢复
